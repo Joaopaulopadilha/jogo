@@ -1,5 +1,5 @@
 <!-- index.html -->
-<!-- Página inicial: menu com os jogos disponíveis -->
+<!-- Página inicial: categorias e, dentro de cada uma, os jogos com miniatura -->
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -13,7 +13,7 @@
       --accent: #4de2c2;
       --accent2: #ff5d73;
       --accent3: #ffd166;
-      --muted: #5a6b82;
+      --muted: #7b8ca5;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -29,7 +29,7 @@
       color: var(--ink);
       font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
       letter-spacing: 0.02em;
-      padding: 20px;
+      padding: 24px 16px;
     }
 
     h1 {
@@ -42,39 +42,70 @@
       background-clip: text;
       color: transparent;
     }
+    h1 a { color: inherit; text-decoration: none; }
+
+    main { width: 100%; max-width: 1180px; }
 
     .grade {
       display: flex;
       flex-wrap: wrap;
       gap: 20px;
       justify-content: center;
-      max-width: 720px;
     }
 
-    a.jogo {
+    a.cartao {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      width: 260px;
-      padding: 22px;
+      width: 275px;
+      max-width: 100%;
+      overflow: hidden;
       border-radius: 14px;
       text-decoration: none;
       color: var(--ink);
       background: rgba(255,255,255,0.03);
-      box-shadow: 0 0 0 1px rgba(255,255,255,0.06) inset, 0 20px 40px rgba(0,0,0,0.4);
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.07), 0 20px 40px rgba(0,0,0,0.4);
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
-    a.jogo:hover {
+    a.cartao:hover, a.cartao:focus-visible {
       transform: translateY(-3px);
-      box-shadow: 0 0 0 1px rgba(255,255,255,0.12) inset, 0 24px 50px rgba(0,0,0,0.5);
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.25), 0 24px 50px rgba(0,0,0,0.5);
+      outline: none;
     }
+    a.jogo { width: 280px; }
 
-    a.jogo .titulo {
-      font-size: 20px;
+    img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .capa { height: auto; aspect-ratio: 16 / 10; background: #05070b; }
+
+    /* miniaturas que representam a categoria */
+    .mosaico {
+      display: grid;
+      gap: 3px;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: #05070b;
+    }
+    .mosaico img { min-width: 0; min-height: 0; }
+    .mosaico.n1 { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+    .mosaico.n2 { grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1fr); }
+    .mosaico.n3 { grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); }
+    .mosaico.n3 img:first-child { grid-column: 1 / -1; }
+
+    .texto { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 18px; flex: 1; }
+    .titulo {
+      font-size: 19px;
       font-weight: 800;
       letter-spacing: 0.1em;
       text-transform: uppercase;
     }
+    .desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .qtd { margin-top: auto; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
+
+    .cartas { --cor: #7be0a0; }
+    .arcade { --cor: #ffd166; }
+    .acao { --cor: #ff5d73; }
+    .tabuleiro { --cor: #8fb3ff; }
+    .categoria .titulo, .categoria .qtd, .secao h2 { color: var(--cor); }
+
     a.jogo.pong .titulo { color: var(--accent); }
     a.jogo.bomberman .titulo { color: var(--accent3); }
     a.jogo.pacman .titulo { color: #ffde00; }
@@ -86,57 +117,204 @@
     a.jogo.osmario .titulo { color: #ff2fd0; }
     a.jogo.unoficial .titulo { color: #ff5d4a; }
 
-    a.jogo .desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .secao + .secao { margin-top: 36px; }
+    .topo { position: relative; display: flex; justify-content: center; align-items: center; min-height: 40px; margin-bottom: 20px; }
+    .topo h2 { font-size: 22px; letter-spacing: 0.2em; text-transform: uppercase; text-align: center; }
+    .voltar {
+      display: none;
+      position: absolute;
+      left: 0;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 13px;
+      background: rgba(255,255,255,0.06);
+    }
+    .voltar:hover { background: rgba(255,255,255,0.12); }
 
-    footer { color: var(--muted); font-size: 12px; letter-spacing: 0.1em; }
+    /* com JavaScript: uma tela por vez; sem ele, aparece tudo na mesma página */
+    .js .voltar { display: block; }
+    .js .secao, .js .menu { display: none; }
+    .js .menu.aberta { display: flex; }
+    .js .secao.aberta { display: block; }
+    .js .secao + .secao { margin-top: 0; }
+    html:not(.js) .menu { margin-bottom: 36px; }
+
+    @media (max-width: 640px) {
+      body { justify-content: flex-start; gap: 20px; }
+      a.cartao { width: 100%; max-width: 420px; }
+      .topo { flex-direction: column; gap: 12px; }
+      .voltar { position: static; align-self: flex-start; }
+    }
+
+    footer { color: var(--muted); font-size: 12px; letter-spacing: 0.1em; text-align: center; }
   </style>
+  <script>document.documentElement.className = "js";</script>
 </head>
 <body>
-  <h1>Jogos</h1>
+  <h1><a href="#">Jogos</a></h1>
 
-  <div class="grade">
-    <a class="jogo pong" href="pong.html">
-      <span class="titulo">Pong</span>
-      <span class="desc">Clássico 1x1. Jogue sozinho contra a CPU ou online com um amigo via WebRTC.</span>
-    </a>
-    <a class="jogo bomberman" href="bomberman.html">
-      <span class="titulo">Bomberman</span>
-      <span class="desc">Explosões e labirinto destrutível para 2 a 4 jogadores online.</span>
-    </a>
-    <a class="jogo pacman" href="pacman.html">
-      <span class="titulo">Pac-Man</span>
-      <span class="desc">Coma todas as pastilhas fugindo dos fantasmas. Pegue as frutas e revide!</span>
-    </a>
-    <a class="jogo cs" href="cs/index.html">
-      <span class="titulo">CS Caps</span>
-      <span class="desc">FPS 3D para 2 a 4 jogadores. Rifle, pistola e granada, modo solo contra bots, online e amigos.</span>
-    </a>
-    <a class="jogo retro" href="retro/index.html">
-      <span class="titulo">Retroescavadeira</span>
-      <span class="desc">Simulador 3D de máquina: dirija, cave a vala e encha o caminhão. Teclado, controle ou toque no celular e tablet.</span>
-    </a>
-    <a class="jogo truco" href="truco/index.html">
-      <span class="titulo">Truco</span>
-      <span class="desc">Truco paulista 1x1 ou em duplas: online com amigos por palavra de sala, bots para completar a mesa. Funciona no celular.</span>
-    </a>
-    <a class="jogo velha3d" href="velha3d/index.html">
-      <span class="titulo">Velha 3D</span>
-      <span class="desc">O jogo da velha num tabuleiro em relevo com X e O em 3D: para duas pessoas no mesmo aparelho, contra o computador ou online por palavra de sala.</span>
-    </a>
-    <a class="jogo pife" href="pife/index.html">
-      <span class="titulo">Pife</span>
-      <span class="desc">Pif-paf de 9 cartas para 2 a 4 jogadores: online com amigos por palavra de sala, bots para completar a mesa. Funciona no celular.</span>
-    </a>
-    <a class="jogo osmario" href="osmario/index.html">
-      <span class="titulo">Super Osmário</span>
-      <span class="desc">Plataforma em cidades de neon: Los Angeles, Wall Street e Neon City. Pule nas baratas, pegue moedas e coxinhas. Teclado ou toque.</span>
-    </a>
-    <a class="jogo unoficial" href="un_oficial/index.html">
-      <span class="titulo">UNOFICIAL</span>
-      <span class="desc">Jogo de cartas não oficial para 2 a 6 jogadores: online por palavra de sala, com bots se quiser. Dá para entrar com a partida em andamento.</span>
-    </a>
-  </div>
+  <main>
+    <nav class="grade menu aberta" aria-label="Categorias">
+      <a class="cartao categoria cartas" href="#cartas">
+        <span class="mosaico n3"><img src="capas/truco.jpg" alt="" width="800" height="500" /><img src="capas/pife.jpg" alt="" width="800" height="500" /><img src="capas/un_oficial.jpg" alt="" width="800" height="500" /></span>
+        <span class="texto">
+          <span class="titulo">Cartas</span>
+          <span class="desc">Truco, Pife, UNOFICIAL</span>
+          <span class="qtd">3 jogos</span>
+        </span>
+      </a>
+      <a class="cartao categoria arcade" href="#arcade">
+        <span class="mosaico n3"><img src="capas/osmario.jpg" alt="" width="800" height="500" /><img src="capas/pacman.jpg" alt="" width="800" height="500" /><img src="capas/bomberman.jpg" alt="" width="800" height="500" /></span>
+        <span class="texto">
+          <span class="titulo">Arcade</span>
+          <span class="desc">Super Osmário, Pac-Man, Bomberman, Pong</span>
+          <span class="qtd">4 jogos</span>
+        </span>
+      </a>
+      <a class="cartao categoria acao" href="#acao">
+        <span class="mosaico n2"><img src="capas/retro.jpg" alt="" width="800" height="500" /><img src="capas/cs.jpg" alt="" width="800" height="500" /></span>
+        <span class="texto">
+          <span class="titulo">Ação e simulação</span>
+          <span class="desc">Retroescavadeira, CS Caps</span>
+          <span class="qtd">2 jogos</span>
+        </span>
+      </a>
+      <a class="cartao categoria tabuleiro" href="#tabuleiro">
+        <span class="mosaico n1"><img src="capas/velha3d.jpg" alt="" width="800" height="500" /></span>
+        <span class="texto">
+          <span class="titulo">Tabuleiro</span>
+          <span class="desc">Velha 3D</span>
+          <span class="qtd">1 jogo</span>
+        </span>
+      </a>
+    </nav>
+
+    <section id="cat-cartas" class="secao cartas" data-cat="cartas">
+      <div class="topo">
+        <a class="voltar" href="#">&larr; Categorias</a>
+        <h2>Cartas</h2>
+      </div>
+      <div class="grade">
+        <a class="cartao jogo truco" href="truco/index.html">
+          <img class="capa" src="capas/truco.jpg" alt="Tela do jogo Truco" width="800" height="500" loading="lazy" />
+          <span class="texto">
+            <span class="titulo">Truco</span>
+            <span class="desc">Truco paulista 1x1 ou em duplas: online com amigos por palavra de sala, bots para completar a mesa. Funciona no celular.</span>
+          </span>
+        </a>
+        <a class="cartao jogo pife" href="pife/index.html">
+          <img class="capa" src="capas/pife.jpg" alt="Tela do jogo Pife" width="800" height="500" loading="lazy" />
+          <span class="texto">
+            <span class="titulo">Pife</span>
+            <span class="desc">Pif-paf de 9 cartas para 2 a 4 jogadores: online com amigos por palavra de sala, bots para completar a mesa. Funciona no celular.</span>
+          </span>
+        </a>
+        <a class="cartao jogo unoficial" href="un_oficial/index.html">
+          <img class="capa" src="capas/un_oficial.jpg" alt="Tela do jogo UNOFICIAL" width="800" height="500" loading="lazy" />
+          <span class="texto">
+            <span class="titulo">UNOFICIAL</span>
+            <span class="desc">Jogo de cartas não oficial para 2 a 6 jogadores: online por palavra de sala, com bots se quiser. Dá para entrar com a partida em andamento.</span>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <section id="cat-arcade" class="secao arcade" data-cat="arcade">
+      <div class="topo">
+        <a class="voltar" href="#">&larr; Categorias</a>
+        <h2>Arcade</h2>
+      </div>
+      <div class="grade">
+        <a class="cartao jogo osmario" href="osmario/index.html">
+          <img class="capa" src="capas/osmario.jpg" alt="Tela do jogo Super Osmário" width="800" height="500" loading="lazy" />
+          <span class="texto">
+            <span class="titulo">Super Osmário</span>
+            <span class="desc">Plataforma em cidades de neon: Los Angeles, Wall Street e Neon City. Pule nas baratas, pegue moedas e coxinhas. Teclado ou toque.</span>
+          </span>
+        </a>
+        <a class="cartao jogo pacman" href="pacman.html">
+          <img class="capa" src="capas/pacman.jpg" alt="Tela do jogo Pac-Man" width="800" height="500" loading="lazy" />
+          <span class="texto">
+            <span class="titulo">Pac-Man</span>
+            <span class="desc">Coma todas as pastilhas fugindo dos fantasmas. Pegue as frutas e revide!</span>
+          </span>
+        </a>
+        <a class="cartao jogo bomberman" href="bomberman.html">
+          <img class="capa" src="capas/bomberman.jpg" alt="Tela do jogo Bomberman" width="800" height="500" loading="lazy" />
+          <span class="texto">
+            <span class="titulo">Bomberman</span>
+            <span class="desc">Explosões e labirinto destrutível para 2 a 4 jogadores online.</span>
+          </span>
+        </a>
+        <a class="cartao jogo pong" href="pong.html">
+          <img class="capa" src="capas/pong.jpg" alt="Tela do jogo Pong" width="800" height="500" loading="lazy" />
+          <span class="texto">
+            <span class="titulo">Pong</span>
+            <span class="desc">Clássico 1x1. Jogue sozinho contra a CPU ou online com um amigo via WebRTC.</span>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <section id="cat-acao" class="secao acao" data-cat="acao">
+      <div class="topo">
+        <a class="voltar" href="#">&larr; Categorias</a>
+        <h2>Ação e simulação</h2>
+      </div>
+      <div class="grade">
+        <a class="cartao jogo retro" href="retro/index.html">
+          <img class="capa" src="capas/retro.jpg" alt="Tela do jogo Retroescavadeira" width="800" height="500" loading="lazy" />
+          <span class="texto">
+            <span class="titulo">Retroescavadeira</span>
+            <span class="desc">Simulador 3D de máquina: dirija, cave a vala e encha o caminhão. Teclado, controle ou toque no celular e tablet.</span>
+          </span>
+        </a>
+        <a class="cartao jogo cs" href="cs/index.html">
+          <img class="capa" src="capas/cs.jpg" alt="Tela do jogo CS Caps" width="800" height="500" loading="lazy" />
+          <span class="texto">
+            <span class="titulo">CS Caps</span>
+            <span class="desc">FPS 3D para 2 a 4 jogadores. Rifle, pistola e granada, modo solo contra bots, online e amigos.</span>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <section id="cat-tabuleiro" class="secao tabuleiro" data-cat="tabuleiro">
+      <div class="topo">
+        <a class="voltar" href="#">&larr; Categorias</a>
+        <h2>Tabuleiro</h2>
+      </div>
+      <div class="grade">
+        <a class="cartao jogo velha3d" href="velha3d/index.html">
+          <img class="capa" src="capas/velha3d.jpg" alt="Tela do jogo Velha 3D" width="800" height="500" loading="lazy" />
+          <span class="texto">
+            <span class="titulo">Velha 3D</span>
+            <span class="desc">O jogo da velha num tabuleiro em relevo com X e O em 3D: para duas pessoas no mesmo aparelho, contra o computador ou online por palavra de sala.</span>
+          </span>
+        </a>
+      </div>
+    </section>
+  </main>
 
   <footer>feito com canvas 2d + PeerJS (WebRTC)</footer>
+
+  <script>
+    // a categoria aberta fica no endereço (#cartas), então o "voltar" do navegador funciona
+    function mostrar() {
+      var cat = location.hash.slice(1);
+      var abriu = false;
+      document.querySelectorAll(".secao").forEach(function (s) {
+        var esta = s.dataset.cat === cat;
+        s.classList.toggle("aberta", esta);
+        abriu = abriu || esta;
+      });
+      document.querySelector(".menu").classList.toggle("aberta", !abriu);
+      scrollTo(0, 0);
+    }
+    addEventListener("hashchange", mostrar);
+    mostrar();
+  </script>
 </body>
 </html>
