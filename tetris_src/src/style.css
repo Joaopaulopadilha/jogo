@@ -1,0 +1,173 @@
+:root { --bg: #0a0e14; --ink: #e8f0ff; --muted: #7b8ca5; --accent: #4de2c2; --ouro: #ffd166; --borda: rgba(140,170,255,.18); }
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  background: radial-gradient(900px 600px at 50% -10%, #1b2342 0%, var(--bg) 65%) fixed var(--bg);
+  color: var(--ink);
+  font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none; -webkit-user-select: none;
+}
+#app { height: 100%; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+/* ---------- menu ---------- */
+.tela {
+  height: 100%;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 16px;
+  padding: 20px 16px;
+  text-align: center;
+}
+.tela > * { flex-shrink: 0; }
+.logo { display: flex; gap: .08em; font-size: clamp(44px, 14vw, 92px); font-weight: 900; line-height: 1; }
+.logo span { color: var(--c); text-shadow: 0 0 22px var(--c), 0 5px 0 rgba(0,0,0,.55); }
+.escolha { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.escolha span { width: 100%; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.botao {
+  min-width: 52px;
+  padding: 12px 18px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: rgba(255,255,255,.05);
+}
+.botao:hover { background: rgba(255,255,255,.12); }
+.botao.escolhido { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.botao.destaque { background: var(--accent); border-color: var(--accent); color: #05221b; font-weight: 800; }
+.botao.grande { font-size: 20px; padding: 14px 54px; }
+.sub { font-size: 13px; color: var(--muted); line-height: 1.7; }
+.sub b { color: var(--ink); }
+.ajuda { max-width: 520px; }
+.voltar { color: var(--muted); font-size: 13px; padding: 8px; }
+
+/* ---------- jogo (deitado e computador) ---------- */
+#jogo {
+  position: relative;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(128px, 1fr) min(calc((100dvh - 12px) / 2 + 6px), calc(100vw - 290px)) minmax(128px, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "barra  palco prox"
+    "guarda palco prox"
+    "placar palco prox"
+    "esq    palco dir";
+  gap: 8px;
+  padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  touch-action: none;
+}
+.barra { grid-area: barra; justify-self: end; display: flex; gap: 6px; }
+.icone { width: 40px; height: 38px; border: 1px solid var(--borda); border-radius: 9px; background: rgba(255,255,255,.05); }
+.icone.desligado { opacity: .35; }
+.caixa, .placar > div { background: rgba(255,255,255,.04); border: 1px solid var(--borda); border-radius: 10px; }
+.caixa { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; overflow: hidden; }
+.caixa span, .placar span { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.caixa canvas { display: block; width: 100%; min-height: 0; }
+.guardada { grid-area: guarda; justify-self: end; width: min(100%, 150px); cursor: pointer; }
+.guardada canvas { height: clamp(34px, 9dvh, 66px); }
+.proximas { grid-area: prox; justify-self: start; align-self: start; width: min(100%, 150px); max-height: 100%; }
+.proximas canvas { height: min(300px, calc(100dvh - 60px)); }
+.com-toque .proximas canvas { height: min(300px, calc(100dvh - 180px)); }
+.placar { grid-area: placar; justify-self: end; align-self: start; width: min(100%, 150px); display: grid; grid-template-columns: 1fr 1fr; gap: 5px; max-height: 100%; overflow: hidden; }
+.placar > div { padding: 5px 8px; display: flex; flex-direction: column; min-width: 0; }
+.placar b { font-size: 17px; overflow: hidden; }
+.placar .pontos, .placar .recorde { grid-column: 1 / -1; }
+.placar .pontos b { font-size: 22px; color: var(--ouro); }
+
+#palco { grid-area: palco; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.moldura { position: relative; padding: 2px; border-radius: 6px; background: linear-gradient(#35dcf5, #bd5cff); box-shadow: 0 0 28px rgba(110,110,255,.35); line-height: 0; }
+.moldura canvas { display: block; border-radius: 4px; }
+.moldura.tremer { animation: tremer .35s; }
+@keyframes tremer { 20% { transform: translate(0, 7px); } 45% { transform: translate(-5px, -3px); } 70% { transform: translate(4px, 2px); } }
+
+#anuncio { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#anuncio > div {
+  position: absolute; left: 4px; right: 4px; top: 34%;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  line-height: 1.25; text-align: center; text-shadow: 0 2px 8px #000, 0 0 3px #000;
+  animation: subir 1.2s ease-out forwards;
+}
+#anuncio > div + div { top: 48%; }
+#anuncio b { font-size: 17px; text-transform: uppercase; }
+#anuncio .forte b { font-size: 24px; color: var(--ouro); }
+#anuncio small { font-size: 15px; color: var(--accent); }
+@keyframes subir { 0% { opacity: 0; transform: translateY(14px) scale(.8); } 15% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px); } }
+
+/* botões na tela: só no toque */
+.botoes { display: none; grid-template-columns: 1fr 1fr; gap: 7px; align-self: end; width: min(100%, 190px); }
+.com-toque .botoes { display: grid; }
+.botoes.esq { grid-area: esq; justify-self: end; }
+.botoes.dir { grid-area: dir; justify-self: start; }
+.tecla {
+  display: flex; align-items: center; justify-content: center;
+  height: clamp(46px, 13dvh, 62px);
+  border: 1px solid var(--borda); border-radius: 12px;
+  background: rgba(255,255,255,.08);
+  font-size: 22px;
+}
+.tecla.larga { grid-column: 1 / -1; font-size: 15px; }
+.tecla.soltar { background: rgba(77,226,194,.2); border-color: rgba(77,226,194,.5); }
+.tecla.apertada { background: rgba(255,255,255,.3); transform: scale(.96); }
+
+.cartao {
+  position: absolute; inset: 0; z-index: 5;
+  display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 14px;
+  overflow: auto; padding: 16px; text-align: center;
+  background: rgba(5,7,14,.82);
+}
+.cartao h1 { font-size: clamp(26px, 8vw, 40px); text-transform: uppercase; }
+.cartao .botao { min-width: 220px; flex-shrink: 0; }
+.escondido { display: none; }
+.nova-versao { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 9; padding: 12px; border: 0; border-radius: 10px; background: var(--ouro); color: #231a00; }
+
+/* ---------- em pé ---------- */
+@media (orientation: portrait) {
+  #jogo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "barra  barra  barra"
+      "guarda placar prox"
+      "palco  palco  palco"
+      "esq    .      dir";
+    gap: 6px;
+  }
+  .barra { justify-self: center; }
+  .icone { height: 34px; }
+  .guardada, .proximas, .placar { width: 100%; max-width: 190px; align-self: stretch; }
+  .guardada { justify-self: end; }
+  .proximas { justify-self: start; }
+  .placar { justify-self: center; align-content: stretch; }
+  .guardada, .proximas { padding: 5px; }
+  .guardada canvas, .proximas canvas, .com-toque .proximas canvas { height: 38px; }
+  .placar > div { padding: 2px 6px; }
+  .placar b, .placar .pontos b { font-size: 14px; }
+  .placar span { font-size: 8px; }
+  .placar .pontos { flex-direction: row; justify-content: space-between; align-items: center; }
+  .placar .recorde { display: none; }
+  .botoes { width: 100%; max-width: 200px; }
+  .tecla { height: clamp(44px, 7.5dvh, 62px); }
+}
+@media (orientation: portrait) and (min-width: 600px) {
+  .guardada canvas, .proximas canvas, .com-toque .proximas canvas { height: 64px; }
+  .placar b, .placar .pontos b { font-size: 20px; }
+}
+/* celular deitado: pouca altura */
+@media (orientation: landscape) and (max-height: 460px) {
+  .guardada canvas { height: 30px; }
+  .guardada { padding: 4px; }
+  .placar > div { padding: 1px 6px; }
+  .placar b, .placar .pontos b { font-size: 13px; }
+  .placar span { font-size: 8px; }
+  .com-toque .placar .recorde { display: none; }
+  .icone { height: 32px; }
+  .tecla { height: 46px; }
+  .botoes, #jogo { gap: 5px; }
+}

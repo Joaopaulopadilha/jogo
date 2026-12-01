@@ -72,6 +72,7 @@
       outline: none;
     }
     a.jogo { width: 280px; }
+    .secao.arcade .grade { max-width: 900px; margin: 0 auto; }
 
     img { display: block; width: 100%; height: 100%; object-fit: cover; }
     .capa { height: auto; aspect-ratio: 16 / 10; background: #05070b; }
@@ -108,6 +109,7 @@
 
     a.jogo.pong .titulo { color: var(--accent); }
     a.jogo.bomberman .titulo { color: var(--accent3); }
+    a.jogo.tetris .titulo { color: #35dcf5; }
     a.jogo.pacman .titulo { color: #ffde00; }
     a.jogo.cs .titulo { color: var(--accent2); }
     a.jogo.retro .titulo { color: #ffb81c; }
@@ -169,8 +171,8 @@
         <span class="mosaico n3"><img src="capas/osmario.jpg" alt="" width="800" height="500" /><img src="capas/pacman.jpg" alt="" width="800" height="500" /><img src="capas/bomberman.jpg" alt="" width="800" height="500" /></span>
         <span class="texto">
           <span class="titulo">Arcade</span>
-          <span class="desc">Super Osmário, Pac-Man, Bomberman, Pong</span>
-          <span class="qtd">4 jogos</span>
+          <span class="desc">Super Osmário, Tetris, Pac-Man, Bomberman, Pong</span>
+          <span class="qtd">5 jogos</span>
         </span>
       </a>
       <a class="cartao categoria acao" href="#acao">
@@ -232,6 +234,13 @@
           <span class="texto">
             <span class="titulo">Super Osmário</span>
             <span class="desc">Plataforma em cidades de neon: Los Angeles, Wall Street e Neon City. Pule nas baratas, pegue moedas e coxinhas. Teclado ou toque.</span>
+          </span>
+        </a>
+        <a class="cartao jogo tetris" href="tetris/index.html">
+          <img class="capa" src="capas/tetris.jpg" alt="Tela do jogo Tetris" width="800" height="500" loading="lazy" />
+          <span class="texto">
+            <span class="titulo">Tetris</span>
+            <span class="desc">Encaixe as peças e limpe as linhas: próximas peças, guardar peça, combos e recorde. Teclado ou toque no celular e tablet.</span>
           </span>
         </a>
         <a class="cartao jogo pacman" href="pacman.html">
